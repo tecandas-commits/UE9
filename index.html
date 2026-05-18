@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IES LA FRESNEDA - Aventura Educativa UE</title>
+    <style>
+        /* --- VARIABLES DE DISEÑO (Identidad UE & IES) --- */
+        :root {
+            --eu-blue: #003399;
+            --eu-blue-dark: #002266;
+            --eu-blue-light: #1a53ff;
+            --eu-yellow: #FFCC00;
+            --eu-yellow-glow: rgba(255, 204, 0, 0.6);
+            --bg-gradient: linear-gradient(135deg, #001f54 0%, #003399 50%, #0052cc 100%);
+            --text-light: #ffffff;
+            --text-muted: #d1d5db;
+            --card-bg: rgba(255, 255, 255, 0.07);
+            --card-border: rgba(255, 255, 255, 0.15);
+            --radius-lg: 20px;
+            --radius-md: 12px;
+            --transition-smooth: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* --- RESET Y CONFIGURACIÓN BASE --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --- FONDO DINÁMICO DE ESTRELLAS ANIMADAS --- */
+        #stars-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .star-particle {
+            position: absolute;
+            background: var(--eu-yellow);
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            opacity: 0;
+            animation: floatStar 8s infinite linear;
+        }
+
+        @keyframes floatStar {
+            0% {
+                transform: translateY(100vh) rotate(0deg) scale(0.3);
+                opacity: 0;
+            }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% {
+                transform: translateY(-10vh) rotate(360deg) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* --- CONTENEDOR GLOBAL E INTERFAZ --- */
+        .wrapper {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* --- HERO / PANTALLA INICIAL --- */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 2rem;
+            position: relative;
+        }
+
+        /* Insignias e Identidad de Centro */
+        .header-badges {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .badge {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            border: 1px solid var(--eu-yellow);
+            box-shadow: 0 0 15px rgba(255, 204, 0, 0.2);
+            backdrop-filter: blur(5px);
+        }
+
+        .badge-project {
+            border-color: #00ffcc;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.2);
+        }
+
+        /* Espacio para el Logo */
+        .logo-container {
+            margin-bottom: 1.5rem;
+            animation: scaleIn 1s ease-out;
+        }
+
+        .logo-placeholder {
+            width: 90px;
+            height: 90px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 3px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            font-weight: bold;
+            transition: var(--transition-smooth);
+            cursor: pointer;
+        }
+
+        .logo-placeholder:hover {
+            border-color: var(--eu-yellow);
+            color: var(--eu-yellow);
+            transform: rotate(10deg);
+        }
+
+        .logo-placeholder svg {
+            width: 30px;
+            height: 30px;
+            margin-bottom: 4px;
+            fill: currentColor;
+        }
+
+        /* Títulos Principales */
+        .main-title {
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            background: linear-gradient(to bottom, #ffffff 40%, var(--eu-yellow) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(0 4px 15px rgba(0,0,0,0.5));
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+
+        .subtitle {
+            font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+            color: var(--text-muted);
+            max-width: 700px;
+            margin-bottom: 1.5rem;
+            font-weight: 400;
+            animation: fadeInUp 1s ease-out 0.4s both;
+        }
+
+        .intro-text {
+            font-size: clamp(1rem, 2vw, 1.25rem);
+            background: rgba(255,255,255,0.1);
+            padding: 0.8rem 2rem;
+            border-radius: 30px;
+            border-left: 4px solid var(--eu-yellow);
+            border-right: 4px solid var(--eu-yellow);
+            max-width: 600px;
+            margin-bottom: 3rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+            animation: fadeInUp 1s ease-out 0.6s both;
+        }
+
+        /* Botón de Acción Principal */
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: var(--eu-yellow);
+            color: var(--eu-blue-dark);
+            font-size: 1.25rem;
+            font-weight: 700;
+            padding: 1.2rem 2.5rem;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 0 30px var(--eu-yellow-glow);
+            transition: var(--transition-smooth);
+            border: none;
+            cursor: pointer;
+            animation: pulseGlow 2s infinite, fadeInUp 1s ease-out 0.8s both;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 0 45px var(--eu-yellow);
+            background: #ffffff;
+            color: var(--eu-blue);
+        }
+
+        .cta-button svg {
+            width: 24px;
+            height: 24px;
+            transition: transform 0.3s;
+        }
+
+        .cta-button:hover svg {
+            transform: translateX(5px);
+        }
+
+        /* --- SECCIÓN PRINCIPAL DE JUEGOS --- */
+        .games-section {
+            padding: 6rem 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-bottom: 4rem;
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+            padding-bottom: 2rem;
+        }
+
+        .section-info h2 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .section-info h2 span {
+            color: var(--eu-yellow);
+        }
+
+        /* Contador de Juegos Extra */
+        .game-counter {
+            background: rgba(255, 204, 0, 0.15);
+            border: 2px solid var(--eu-yellow);
+            color: var(--eu-yellow);
+            padding: 0.5rem 1.5rem;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 0 15px rgba(255,204,0,0.1);
+        }
+
+        /* Cuadrícula de Tarjetas */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2.5rem;
+        }
+
+        /* Tarjeta de Juego Estilo Dashboard Moderno */
+        .game-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--radius-lg);
+            padding: 2.2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: var(--transition-smooth);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            opacity: 0;
+            transform: translateY(40px);
+        }
+
+        .game-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Efecto de resplandor trasero en Hover */
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,204,0,0.08) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            pointer-events: none;
+        }
+
+        .game-card:hover::before {
+            opacity: 1;
+        }
+
+        .game-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            border-color: rgba(255, 204, 0, 0.4);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 25px rgba(0, 51, 153, 0.4);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Cabecera Interna de Tarjeta */
+        .card-top {
+            margin-bottom: 1.5rem;
+        }
+
+        .icon-container {
+            width: 65px;
+            height: 65px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition-smooth);
+            color: var(--eu-yellow);
+        }
+
+        .icon-container svg {
+            width: 32px;
+            height: 32px;
+            fill: currentColor;
+        }
+
+        .game-card:hover .icon-container {
+            background: var(--eu-yellow);
+            color: var(--eu-blue-dark);
+            transform: scale(1.1) rotate(-5deg);
+            box-shadow: 0 0 20px var(--eu-yellow-glow);
+        }
+
+        .game-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 0.75rem;
+            line-height: 1.3;
+            transition: var(--transition-smooth);
+        }
+
+        .game-card:hover .game-title {
+            color: var(--eu-yellow);
+        }
+
+        .game-description {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* Botón de la Tarjeta */
+        .play-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: var(--transition-smooth);
+            margin-top: 2rem;
+            cursor: pointer;
+        }
+
+        .play-btn svg {
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+            transition: var(--transition-smooth);
+        }
+
+        .game-card:hover .play-btn {
+            background: linear-gradient(90deg, var(--eu-blue-light), var(--eu-blue));
+            border-color: transparent;
+            box-shadow: 0 10px 20px rgba(0, 51, 153, 0.3);
+        }
+
+        .play-btn:hover {
+            background: var(--eu-yellow) !important;
+            color: var(--eu-blue-dark) !important;
+            transform: scale(1.02);
+            box-shadow: 0 10px 25px var(--eu-yellow-glow) !important;
+        }
+
+        .play-btn:hover svg {
+            transform: scale(1.2);
+        }
+
+        /* --- FOOTER COMPLETO --- */
+        footer {
+            background: rgba(0, 15, 40, 0.8);
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 4rem 2rem 2rem;
+            margin-top: auto;
+            backdrop-filter: blur(15px);
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 2rem;
+        }
+
+        .footer-motto {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-style: italic;
+            color: var(--eu-yellow);
+            max-width: 600px;
+            line-height: 1.4;
+        }
+
+        .footer-motto::before, .footer-motto::after {
+            content: '"';
+            font-size: 2rem;
+            color: rgba(255, 204, 0, 0.4);
+            vertical-align: middle;
+        }
+
+        .footer-divider {
+            width: 80px;
+            height: 4px;
+            background: var(--eu-yellow);
+            border-radius: 2px;
+        }
+
+        .footer-details {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        .footer-details p strong {
+            color: #ffffff;
+        }
+
+        /* --- KEYFRAMES ANIMACIONES COMPLEMENTARIAS --- */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes pulseGlow {
+            0% { box-shadow: 0 0 25px rgba(255, 204, 0, 0.5); }
+            50% { box-shadow: 0 0 40px rgba(255, 204, 0, 0.8); }
+            100% { box-shadow: 0 0 25px rgba(255, 204, 0, 0.5); }
+        }
+
+        /* --- ADAPTACIÓN RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .section-header {
+                flex-direction: column;
+                text-align: center;
+                justify-content: center;
+            }
+            .section-info h2 {
+                justify-content: center;
+            }
+            .games-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            .hero {
+                padding: 4rem 1rem 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Capa de Fondo Dinámico -->
+    <div id="stars-container"></div>
+
+    <!-- Contenedor Principal de la App -->
+    <div class="wrapper">
+        
+        <!-- PANTALLA INICIAL (HERO) -->
+        <header class="hero">
+            <div class="header-badges">
+                <span class="badge">IES LA FRESNEDA</span>
+                <span class="badge badge-project">Proyecto de Centro de Internacionalización</span>
+            </div>
+
+            <div class="logo-container">
+                <!-- Marcador de Posición para el Logotipo Real del Centro -->
+                <div class="logo-placeholder" title="Espacio reservado para Logo IES La Fresneda">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/>
+                        <path d="M3.58 13.14L12 17.74l8.42-4.6V17.5c0 1.93-3.77 3.5-8.42 3.5s-8.42-1.57-8.42-3.5v-4.36z"/>
+                    </svg>
+                    <span>LOGO IES</span>
+                </div>
+            </div>
+
+            <h1 class="main-title">Aventura Educativa UE</h1>
+            <p class="subtitle">Los juegos han sido desarrollados por el alumnado de <strong>DIGITALIZACIÓN</strong> para celebrar el Día de Europa.</p>
+            
+            <p class="intro-text">
+                Vas a jugar a diferentes misiones educativas sobre la Unión Europea. ¡Demuestra todo lo que sabes!
+            </p>
+
+            <a href="#juegos" class="cta-button" id="start-btn">
+                Comenzar Misión
+                <svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+            </a>
+        </header>
+
+        <!-- SECCIÓN DE JUEGOS -->
+        <main class="games-section" id="juegos">
+            <div class="section-header">
+                <div class="section-info">
+                    <h2>Misiones <span>Disponibles</span></h2>
+                </div>
+                <div class="game-counter" id="counter-badge">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="vertical-align: middle;"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                    <span id="game-count-text">0 Juegos</span>
+                </div>
+            </div>
+
+            <!-- Grid Dinámico que cargará los juegos estructurados -->
+            <div class="games-grid" id="games-container"></div>
+        </main>
+
+        <!-- FOOTER EDUCATIVO -->
+        <footer>
+            <div class="footer-content">
+                <div class="footer-motto">Unida en la diversidad</div>
+                <div class="footer-divider"></div>
+                <div class="footer-details">
+                    <p><strong>IES LA FRESNEDA</strong> &copy; 2026</p>
+                    <p>Celebración del Día de Europa • Materia de Digitalización</p>
+                    <p style="margin-top: 0.5rem; opacity: 0.6; font-size: 0.8rem;">Diseñado con fines pedagógicos y dinámicos para alumnado de Educación Secundaria.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- AUDIO SINTETIZADOR WEB API (Efectos de sonido nativos sin archivos externos) -->
+    <script>
+        // Función avanzada para simular efectos de sonido de interfaz usando la Web Audio API
+        function playHoverSound() {
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContext) return;
+                const ctx = new AudioContext();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                
+                osc.type = 'sine';
+                // Tono corto, sutil y agudo apto para interfaz moderna
+                osc.frequency.setValueAtTime(587.33, ctx.currentTime); // Nota D5
+                osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.1); // Sube a A5
+                
+                gain.gain.setValueAtTime(0.03, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.1);
+                
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                
+                osc.start();
+                osc.stop(ctx.currentTime + 0.1);
+            } catch (e) {
+                // Previene errores si el navegador bloquea el audio antes de interactuar
+            }
+        }
+    </script>
+
+    <!-- INYECCIÓN DE DATOS Y LÓGICA DE INTERFACES -->
+    <script>
+        // Repositorio de datos escalable para añadir/modificar juegos fácilmente
+        const juegosData = [
+            {
+                title: "UE Multilingual Challenge",
+                desc: "Juego educativo sobre la Unión Europea disponible en castellano, inglés y alemán. ¡Ideal para políglotas!",
+                url: "https://tecnofres.github.io/UE9May/",
+                icon: `<svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.42 3.43 1.63 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2 0 .68.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.42-3.43-1.63-4.33-3.56zm2.95-8H5.08c.91-1.93 2.5-3.14 4.33-3.56-.6 1.11-1.06 2.31-1.38 3.56zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2 0-.68.07-1.35.16-2h4.68c.09.65.16 1.32.16 2 0 .68-.07 1.34-.16 2zm.24 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.9 1.93-2.49 3.14-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2 0-.68-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg>`
+            },
+            {
+                title: "Detective Digital",
+                desc: "Juego de investigación digital donde el alumno se convierte en un auténtico detective cibernético.",
+                url: "https://coankajbja.github.io/Mi-juego-interactivo/",
+                icon: `<svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/><path d="M12 10h-2v2H9v-2H7V9h2V7h1v2h2v1z"/></svg>`
+            },
+            {
+                title: "EU Defender - Edición Dorada",
+                desc: "Juego de defensa estratégica sobre la Unión Europea. ¡Protege las fronteras de los desafíos globales!",
+                url: "https://sgheducacion.github.io/EU-Defender/",
+                icon: `<svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>`
+            },
+            {
+                title: "Test UE - 15 Preguntas",
+                desc: "Pon a prueba tus conocimientos esenciales sobre la Unión Europea respondiendo a este test estructurado.",
+                url: "https://hrs10010.github.io/ue4",
+                icon: `<svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>`
+            },
+            {
+                title: "Quiz Europa",
+                desc: "Completo juego de preguntas variadas sobre geografía, historia y cultura de los estados miembros.",
+                url: "https://danielsp-collab.github.io/UE/",
+                icon: `<svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.47 10 12 10 10-4.48 10-10S17.52 2 12 2zm1 16h-2v-2h2v2zm1.07-7.75l-.9.92C12.45 11.9 12 12.5 12 14h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.25z"/></svg>`
+            },
+            {
+                title: "Capitales Europeas",
+                desc: "¿Sabrías ubicar cada sede de gobierno? Adivina correctamente la capital del país europeo seleccionado.",
+                url: "https://pabloj485.github.io/UE/",
+                icon: `<svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>`
+            },
+            {
+                title: "Memory Europeo",
+                desc: "Entrena tu mente y tu retentiva visual emparejando elementos clave e iconos de la temática europea.",
+                url: "https://esther349-could.github.io/UE/",
+                icon: `<svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>`
+            },
+            {
+                title: "Gran Reto de la Unión Europea",
+                desc: "Supera los desafíos definitivos y las preguntas de alto nivel sobre las instituciones comunitarias.",
+                url: "https://gfcgfcgfc.github.io/UEE/",
+                icon: `<svg viewBox="0 0 24 24"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A6.01 6.01 0 0 0 11 15.9V19H9v2h6v-2h-2v-3.1a6.01 6.01 0 0 0 3.61-2.96C19.08 11.63 21 9.55 21 7V7c0-1.1-.9-2-2-2zM5 7h2v3H5V7zm14 3h-2V7h2v3z"/></svg>`
+            },
+            {
+                title: "Encuentra la Bandera",
+                desc: "Demuestra tu agudeza visual relacionando de forma correcta cada Estado miembro con su bandera oficial.",
+                url: "https://chatgpt.com/canvas/shared/6a0b04a092b08191b3141826b728cca0",
+                icon: `<svg viewBox="0 0 24 24"><path d="M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6h-5.6z"/></svg>`
+            }
+        ];
+
+        // Componentes del DOM
+        const gridContainer = document.getElementById('games-container');
+        const counterBadgeText = document.getElementById('game-count-text');
+        const starsContainer = document.getElementById('stars-container');
+
+        // Renderizado del contador
+        counterBadgeText.innerText = `${juegosData.length} Misiones`;
+
+        // Generador de Partículas de Estrellas de la UE de fondo
+        function createStarField() {
+            const numberOfStars = 24; // Representativo pero limpio
+            for (let i = 0; i < numberOfStars; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star-particle');
+                
+                // Distribución aleatoria espacial y temporal
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.width = `${Math.random() * 20 + 15}px`;
+                star.style.height = star.style.width;
+                star.style.animationDelay = `${Math.random() * 8}s`;
+                star.style.animationDuration = `${Math.random() * 5 + 6}s`;
+                
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Construcción e inyección dinámica de tarjetas
+        function renderCards() {
+            juegosData.forEach((juego) => {
+                const card = document.createElement('div');
+                card.classList.add('game-card');
+                
+                card.innerHTML = `
+                    <div class="card-top">
+                        <div class="icon-container">
+                            ${juego.icon}
+                        </div>
+                        <h3 class="game-title">${juego.title}</h3>
+                        <p class="game-description">${juego.desc}</p>
+                    </div>
+                    <a href="${juego.url}" target="_blank" class="play-btn" rel="noopener noreferrer">
+                        Jugar ahora
+                        <svg viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
+                    </a>
+                `;
+
+                // Añadir disparador de sonido
+                card.addEventListener('mouseenter', () => {
+                    playHoverSound();
+                });
+
+                gridContainer.appendChild(card);
+            });
+        }
+
+        // Animación Lazy-loading fluida mediante Intersection Observer al hacer scroll
+        function initScrollAnimations() {
+            const cards = document.querySelectorAll('.game-card');
+            const observerOptions = {
+                root: null,
+                threshold: 0.1,
+                rootMargin: "0px 0px -50px 0px"
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach((entry, index) => {
+                    if (entry.isIntersecting) {
+                        // Pequeño retardo escalonado de cascada visual (stagger effect)
+                        setTimeout(() => {
+                            entry.target.classList.add('visible');
+                        }, index * 60);
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            cards.forEach(card => observer.observe(card));
+        }
+
+        // Inicialización coordinada al cargar el DOM
+        document.addEventListener('DOMContentLoaded', () => {
+            createStarField();
+            renderCards();
+            initScrollAnimations();
+        });
+    </script>
+</body>
+</html>
